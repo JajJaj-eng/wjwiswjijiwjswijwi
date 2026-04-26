@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>プログラミング評価送信</title>
+    <!-- charset="utf-8"を明示して読み込みの確実性を向上 -->
+    <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body { text-align: center; padding-top: 50px; font-family: sans-serif; background: #f4f7f6; color: #333; }
+        .btn { padding: 15px 30px; font-size: 18px; font-weight: bold; cursor: pointer; background: #06C755; color: white; border: none; border-radius: 10px; transition: 0.2s; }
+        .btn:disabled { background: #ccc; }
+        #msg { margin-top: 15px; color: #d9534f; font-size: 14px; padding: 0 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>評価一覧を送信</h2>
+    <button id="sendBtn" class="btn" onclick="sendFlex()" disabled>準備中...</button>
+    <p id="msg">システムを起動しています...</p>
+
+    <script>
+        const LIFF_ID = '2009892193-VMOAgcGM';
+
+        // 実行タイミングをより確実なものに変更
+        document.addEventListener('DOMContentLoaded', function() {
+            // SDK自体が存在するかチェック
+            if (typeof liff === 'undefined') {
+                document.getElementById('msg').innerText = '重大エラー: LINE SDKを読み込めませんでした。ネット環境を確認してください。';
+                return;
+            }
+
+            liff.init({ liffId: LIFF_ID })
+                .then(() => {
+                    if (!liff.isLoggedIn()) {
+                        liff.login();
+                    } else {
+                        const btn = document.getElementById('sendBtn');
+                        btn.disabled = false;
+                        btn.innerText = '評価一覧を送信！';
+                        document.getElementById('msg').innerText = ''; // 成功時はメッセージを消す
+                    }
+                })
+                .catch(err => {
+                    // エラーがあれば即アラート
+                    const errorMsg = '初期化に失敗しました: ' + (err.message || err);
+                    document.getElementById('msg').innerText = errorMsg;
+                    alert(errorMsg);
+                });
+        });
+
+        async function sendFlex() {
+            try {
+                await liff.sendMessages([{
+                    "type": "flex",
+                    "altText": "プログラミング言語 評価一覧",
+                    "contents": {
+                        "type": "bubble",
+                        "body": {
+                            "type": "box",
+                            "layout": "vertical",
+                            "contents": [
+                                { "type": "text", "text": "言語評価一覧", "weight": "bold", "size": "xl", "color": "#06C755" },
+                                { "type": "separator", "margin": "md" },
+                                {
+                                    "type": "box",
+                                    "layout": "vertical",
+                                    "margin": "md",
+                                    "spacing": "sm",
+                                    "contents": [
+                                        { "type": "text", "text": "● JavaScript: ★★★★☆", "size": "sm" },
+                                        { "type": "text", "text": "● Python: ★★★★★", "size": "sm" },
+                                        { "type": "text", "text": "● Java/C#: ★★★☆☆", "size": "sm" }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }]);
+                liff.closeWindow();
+            } catch (err) {
+                alert('送信エラー: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
